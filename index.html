@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Personal Dashboard</title>
+
+    <!-- Early-paint theme: must run before any stylesheet link to prevent flash of wrong theme -->
+    <script>
+      (function () {
+        try {
+          var theme = localStorage.getItem('theme');
+          if (theme === 'dark' || theme === 'light') {
+            document.documentElement.setAttribute('data-theme', theme);
+          }
+        } catch (_e) {}
+      })();
+    </script>
+
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <!-- Storage unavailability warning banner (hidden by default) -->
+    <div id="storage-warning" role="alert" aria-live="polite" hidden>
+      <span>⚠️ LocalStorage is unavailable. Your data cannot be saved.</span>
+      <button id="storage-warning-dismiss" type="button" aria-label="Dismiss warning">✕</button>
+    </div>
+
+    <header>
+      <h1>⚡ Personal Dashboard</h1>
+      <button id="theme-toggle" type="button" aria-label="Toggle theme">🌙</button>
+    </header>
+
+    <main>
+      <section id="greeting-widget" aria-labelledby="greeting-heading">
+        <h2 id="greeting-heading" class="sr-only">Greeting</h2>
+
+        <!-- CSS chibi hero (original character, pure CSS art) -->
+        <div class="chibi-hero" aria-hidden="true">
+          <div class="chibi-head">
+            <div class="chibi-antenna"></div>
+            <div class="chibi-visor">
+              <div class="chibi-eyes">
+                <div class="chibi-eye"></div>
+                <div class="chibi-eye"></div>
+              </div>
+            </div>
+          </div>
+          <div class="chibi-body">
+            <div class="chibi-arm chibi-arm-left"></div>
+            <div class="chibi-torso">
+              <div class="chibi-color-timer"></div>
+            </div>
+            <div class="chibi-arm chibi-arm-right"></div>
+          </div>
+          <div class="chibi-legs">
+            <div class="chibi-leg"></div>
+            <div class="chibi-leg"></div>
+          </div>
+        </div>
+
+        <!-- Time and date display (Requirements 1.1, 1.2) -->
+        <p id="greeting-time" class="greeting-time" aria-live="polite" aria-atomic="true"></p>
+        <p id="greeting-date" class="greeting-date"></p>
+
+        <!-- Contextual greeting text with optional name (Requirements 1.4–1.8, 2.4, 2.5) -->
+        <p id="greeting-text" class="greeting-text" aria-live="polite" aria-atomic="true"></p>
+
+        <!-- Name input area (Requirements 2.1–2.7) -->
+        <div class="greeting-name-form">
+          <label for="greeting-name-input" class="sr-only">Your name</label>
+          <input
+            id="greeting-name-input"
+            type="text"
+            maxlength="50"
+            placeholder="Enter your name…"
+            aria-describedby="greeting-name-error"
+          />
+          <button id="greeting-save-btn" type="button">Save</button>
+          <button id="greeting-clear-btn" type="button">Clear</button>
+        </div>
+        <p
+          id="greeting-name-error"
+          class="greeting-name-error"
+          role="alert"
+          aria-live="polite"
+          hidden
+        ></p>
+      </section>
+
+      <section id="timer-widget" aria-labelledby="timer-heading">
+        <h2 id="timer-heading" class="sr-only">Pomodoro Timer</h2>
+
+        <!-- Countdown display (Requirements 3.1, 3.2) -->
+        <p id="timer-display" class="timer-display" aria-live="polite" aria-atomic="true">25:00</p>
+
+        <!-- Start / Stop / Reset controls (Requirements 3.2, 3.3, 3.4, 3.6, 3.7) -->
+        <div class="timer-controls">
+          <button id="timer-start-btn" type="button" class="btn-primary">Start</button>
+          <button id="timer-stop-btn" type="button" class="btn-secondary" disabled>Stop</button>
+          <button id="timer-reset-btn" type="button" class="btn-secondary">Reset</button>
+        </div>
+
+        <!-- Duration configuration (Requirements 4.1–4.5) -->
+        <div class="timer-duration-form">
+          <label for="timer-duration-input">Session (mins)</label>
+          <input
+            id="timer-duration-input"
+            type="number"
+            min="1"
+            max="90"
+            step="1"
+            placeholder="1–90"
+            aria-describedby="timer-duration-error"
+          />
+          <button id="timer-set-btn" type="button" class="btn-secondary">Set</button>
+        </div>
+        <p
+          id="timer-duration-error"
+          class="error-msg"
+          role="alert"
+          aria-live="polite"
+          hidden
+        ></p>
+
+        <!-- Session-end alert (Requirement 3.5) -->
+        <p
+          id="timer-alert"
+          class="timer-alert"
+          role="alert"
+          aria-live="assertive"
+          hidden
+        >⏰ Session complete! Take a break.</p>
+      </section>
+
+      <section id="todo-widget" aria-labelledby="todo-heading">
+        <h2 id="todo-heading" class="sr-only">To-Do List</h2>
+
+        <!-- Add task form (Requirements 5.1, 5.2) -->
+        <div class="todo-add-form">
+          <label for="todo-input" class="sr-only">New task</label>
+          <input
+            id="todo-input"
+            type="text"
+            maxlength="200"
+            placeholder="Add a task…"
+            aria-describedby="todo-add-error"
+          />
+          <button id="todo-add-btn" type="button" class="btn-primary">Add</button>
+        </div>
+        <p
+          id="todo-add-error"
+          class="error-msg"
+          role="alert"
+          aria-live="polite"
+          hidden
+        ></p>
+
+        <!-- Task list (Requirements 5.3, 6.1–6.4) -->
+        <ul id="todo-list" class="todo-list" aria-label="Task list"></ul>
+      </section>
+
+      <section id="links-widget" aria-labelledby="links-heading">
+        <h2 id="links-heading" class="sr-only">Quick Links</h2>
+
+        <!-- Add link form (Requirements 8.1, 8.6) -->
+        <div class="links-add-form">
+          <label for="links-label-input" class="sr-only">Link label</label>
+          <input
+            id="links-label-input"
+            type="text"
+            maxlength="50"
+            placeholder="Label…"
+            aria-describedby="links-label-error"
+          />
+          <label for="links-url-input" class="sr-only">Link URL</label>
+          <input
+            id="links-url-input"
+            type="url"
+            placeholder="https://…"
+            aria-describedby="links-url-error"
+          />
+          <button id="links-add-btn" type="button" class="btn-primary">Add</button>
+        </div>
+
+        <!-- Separate inline validation messages (Requirement 8.6) -->
+        <p
+          id="links-label-error"
+          class="error-msg"
+          role="alert"
+          aria-live="polite"
+          hidden
+        ></p>
+        <p
+          id="links-url-error"
+          class="error-msg"
+          role="alert"
+          aria-live="polite"
+          hidden
+        ></p>
+        <!-- Max-links message (Requirement 8.7) -->
+        <p
+          id="links-max-error"
+          class="error-msg"
+          role="alert"
+          aria-live="polite"
+          hidden
+        ></p>
+
+        <!-- Link buttons container (Requirements 8.2, 8.3, 8.4) -->
+        <div id="links-container" class="links-container"></div>
+      </section>
+    </main>
+
+    <script defer src="js/app.js"></script>
+  </body>
+</html>
